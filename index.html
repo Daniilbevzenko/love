@@ -191,6 +191,52 @@ nav a.cur{background:var(--rose)}
 #sLines .sign{color:var(--rose);font-size:clamp(34px,9vw,48px)}
 .gcard.lockd{border:2px dashed #ffd27a66}
 .gcard.lockd .pic svg{filter:grayscale(1) brightness(.6)}
+/* final game + key + hidden door */
+#sGame{max-width:520px;margin:30px auto 0}
+#sGame[hidden]{display:none}
+#cons{width:100%;aspect-ratio:1;display:block;touch-action:manipulation;border-radius:var(--r);background:#ffffff08}
+#cons .cs{cursor:pointer}
+#cons .cs circle{transition:fill .3s,r .3s}
+#cons .cs.on circle.c{fill:#ffd27a;r:9px}
+#cons text{font:800 11px Nunito;fill:#1a0a1c;pointer-events:none}
+#cons line{stroke:#ffd27a;stroke-width:2.5;stroke-linecap:round}
+#cons.done line{stroke:#ff5c8a;filter:drop-shadow(0 0 6px #ff5c8a)}
+#keyFly{position:fixed;left:50%;top:50%;width:90px;height:90px;margin:-45px 0 0 -45px;z-index:70;pointer-events:none;transition:transform 1.6s cubic-bezier(.6,0,.3,1),opacity .6s;filter:drop-shadow(0 0 18px #ffd27a)}
+#keyFly[hidden]{display:none}
+#keyFly.pop{animation:kp 1.2s ease-out}
+@keyframes kp{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.4) rotate(15deg)}100%{transform:scale(1)}}
+#door{position:absolute;left:18px;bottom:90px;width:56px;height:56px;border-radius:10px;background:#ffffff06;border:1px solid #ffffff0b;padding:0;min-height:0;z-index:3}
+#door svg{width:60%;opacity:0;transition:opacity 1s}
+#door.ready{border-color:#ffd27a;background:#ffd27a22;animation:glow 1.2s infinite alternate}
+#door.ready svg{opacity:1}
+#hero{position:relative}
+#real{position:fixed;inset:0;z-index:56;overflow-y:auto;text-align:center;padding:60px 20px 40px;background:radial-gradient(circle at 50% 0,#7a2a52,#12070f 70%)}
+#real[hidden]{display:none}
+#real .x{position:fixed;top:12px;right:12px;width:48px;height:48px;border-radius:50%;background:#ffffff18;font-size:22px}
+#real h2{font-size:clamp(44px,11vw,64px);animation:pop .8s}
+#real .txt{font-family:Caveat;font-size:clamp(25px,6vw,31px);line-height:1.25;max-width:560px;margin:16px auto 26px;white-space:pre-wrap}
+.ticket{max-width:420px;margin:0 auto;background:linear-gradient(135deg,#ffd27a,#ffb347);color:#3a1020;border-radius:18px;padding:22px;text-align:left;position:relative;box-shadow:0 20px 50px #0009;transform:rotate(-2deg)}
+.ticket:before,.ticket:after{content:"";position:absolute;top:50%;width:26px;height:26px;border-radius:50%;background:#2a0c1e;margin-top:-13px}
+.ticket:before{left:-13px}.ticket:after{right:-13px}
+.ticket b{display:block;font-family:Caveat;font-size:36px;line-height:1;margin-bottom:10px}
+.ticket div{border-top:2px dashed #3a102055;padding:6px 0;font-weight:700}
+#hug{width:160px;height:160px;margin:34px auto 6px;display:block;background:none;position:relative;touch-action:none;-webkit-user-select:none;user-select:none}
+#hug svg{width:100%;height:100%;animation:beat 1.1s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.12)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+#hugTxt{color:var(--mut);min-height:60px;max-width:420px;margin:0 auto}
+#env{width:min(86vw,340px);margin:20px auto 10px;display:block;background:none;position:relative;aspect-ratio:3/2}
+#env svg{width:100%;height:100%;overflow:visible}
+#env .flap{transform-origin:50% 0;transition:transform .9s}
+#env.open .flap{transform:scaleY(-1)}
+#env .seal{transition:opacity .4s}#env.open .seal{opacity:0}
+#env:not(.open){animation:wob 2.4s ease-in-out infinite}
+#envHint{color:var(--gold);margin:0 0 10px}
+#rLetter{max-width:620px;margin:10px auto 0;background:#fff8ee;color:#3a1020;border-radius:8px;padding:26px 22px;font-family:Caveat;font-size:clamp(24px,6vw,29px);line-height:1.3;white-space:pre-wrap;text-align:left;box-shadow:0 20px 50px #0009;transform:translateY(40px);opacity:0;transition:transform 1.2s,opacity 1.2s}
+#rLetter.on{transform:none;opacity:1}
+#rBig{font-family:Caveat;font-weight:700;font-size:clamp(64px,18vw,120px);line-height:1;color:#fff;text-shadow:0 0 30px #ff5c8a,0 0 60px #ff5c8a;margin:50px 0 30px;opacity:0;transform:scale(.5);transition:opacity 1.5s,transform 1.5s cubic-bezier(.3,1.5,.5,1)}
+#rBig.on{opacity:1;transform:none}
+#rRest{opacity:0;transition:opacity 1.5s}#rRest.on{opacity:1}
+body.snowtop #snow{z-index:58}
 /* modal */
 #modal{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}
 #modal[hidden]{display:none}
@@ -221,6 +267,7 @@ footer .hand{font-size:34px;color:var(--rose)}
 
 <main>
 <section id="hero">
+  <button id="door" aria-label="Квадрат"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="4" fill="#ffd27a"/><path d="M10 12h4l1 9H9z" fill="#ffd27a"/></svg></button>
   <div class="rv">
     <svg class="moon" viewBox="0 0 320 200" aria-hidden="true">
       <defs><radialGradient id="mg"><stop offset="0" stop-color="#fff7d6"/><stop offset="1" stop-color="#ffd27a"/></radialGradient></defs>
@@ -359,6 +406,28 @@ footer .hand{font-size:34px;color:var(--rose)}
   </svg>
   <h2 id="sT"></h2>
   <div id="sLines"></div>
+  <p class="center" id="sNext" hidden style="margin-top:20px"><button class="btn" id="sGo">Последнее испытание ✨</button></p>
+  <div id="sGame" hidden>
+    <h3 style="font-size:36px;color:var(--gold)">Собери созвездие</h3>
+    <p class="sub" style="margin-bottom:14px">Нажимай на звёзды по порядку, от 1 до последней. Посмотрим, что получится</p>
+    <svg id="cons" viewBox="0 0 300 300"></svg>
+    <p class="sub" id="cMsg" style="margin-top:12px"></p>
+  </div>
+</div>
+<div id="keyFly" hidden><svg viewBox="0 0 100 100"><circle cx="30" cy="50" r="20" fill="none" stroke="#ffd27a" stroke-width="10"/><path d="M50 50h42M78 50v14M88 50v10" stroke="#ffd27a" stroke-width="10" stroke-linecap="round" fill="none"/></svg></div>
+<div id="real" hidden>
+  <button class="x" id="rX" aria-label="Закрыть">✕</button>
+  <h2 id="rT"></h2>
+  <div class="txt" id="rTxt"></div>
+  <p id="envHint">Нажми на конверт</p>
+  <button id="env" aria-label="Открыть конверт"><svg viewBox="0 0 300 200"><rect x="0" y="0" width="300" height="200" rx="10" fill="#f6d9c4"/><path d="M0 200L150 95 300 200z" fill="#efc9ae"/><path d="M0 0L150 120 300 0" fill="#f1cfb6"/><g class="flap"><path d="M0 0h300L150 115z" fill="#e8b996"/></g><g class="seal"><circle cx="150" cy="112" r="22" fill="#b3203f"/><path d="M150 124c-8-5-13-10-13-15a6.5 6.5 0 0 1 13-2 6.5 6.5 0 0 1 13 2c0 5-5 10-13 15z" fill="#ffd27a"/></g></svg></button>
+  <div id="rLetter"></div>
+  <div id="rBig"></div>
+  <div id="rRest">
+  <div class="ticket" id="ticket"></div>
+  <button id="hug" aria-label="Сердце"><svg viewBox="0 0 100 100"><defs><linearGradient id="hf" x1="0" y1="1" x2="0" y2="0"><stop id="hs1" offset="0" stop-color="#ff5c8a"/><stop id="hs2" offset="0" stop-color="#ffffff22"/></linearGradient></defs><path d="M50 90C20 66 6 50 6 32A22 22 0 0 1 50 22a22 22 0 0 1 44 10c0 18-14 34-44 58z" fill="url(#hf)" stroke="#ff5c8a" stroke-width="3"/></svg></button>
+  <p id="hugTxt"></p>
+  </div>
 </div>
 <div id="modal" hidden><div class="box"><h3 id="mT"></h3><p id="mP"></p><div class="row" id="mRow"></div></div></div>
 
@@ -504,6 +573,25 @@ const CONFIG = {
   ],
   secretSign: 'Твой навсегда ❤',
 
+  // Настоящий секрет (открывается ключиком после игры-созвездия)
+  realTitle: 'Настоящий секрет',
+  realText: `Ты дошла до самого конца. Прошла все игры, собрала созвездие и нашла дверь, которую никто не замечал.`,
+  realLetter: `Моя любимая,
+
+если ты читаешь это, значит, ты прошла весь путь. Как и мы с тобой проходим наш путь, каждый день, через километры.
+
+Знаешь, расстояние не мешает. Оно просто проверяет. И каждый день оно показывает мне одно и то же: я выбираю тебя. Снова и снова.
+
+Когда мне тяжело, я думаю о твоём голосе. Когда мне хорошо, я хочу рассказать об этом тебе первой. Когда у тебя уже полночь, у меня ещё вечер, но засыпаем мы с одной мыслью.
+
+Мы не видим друг друга каждый день, но я чувствую тебя рядом каждый день. А когда мы наконец будем вместе, все эти километры станут просто нашей историей. Историей о том, как сильно мы любили.
+
+Спасибо, что ждёшь. Спасибо, что веришь. Спасибо, что ты есть.`,
+  realBig: 'Я люблю тебя',
+  ticket: ['Билет на встречу', 'Пассажир: самая любимая', 'Направление: ко мне в объятия', 'Срок действия: навсегда'],
+  hugText: 'Приложи палец к сердцу и держи 3 секунды. Я почувствую ❤',
+  hugDone: 'Я почувствовал. Обнимаю в ответ, крепко-крепко ❤',
+
   finalText: 'Пусть 2027 год будет годом, в котором расстояние между нами станет нулём. Я люблю тебя!'
 };
 </script>
@@ -618,6 +706,8 @@ function notify(title,msg){if(!C.answerForm)return Promise.resolve('нет фо�
   const body=new URLSearchParams({[C.answerField]:title+': '+msg});
   return fetch(C.answerForm,{method:'POST',mode:'no-cors',body,keepalive:true}).then(()=>'ok').catch(e=>{try{navigator.sendBeacon(C.answerForm,body)}catch(e2){}return 'ошибка: '+e.message})}
 if(location.hash==='#preview-22'){history.replaceState(null,'',location.pathname);const sp=Object.values(C.specials||{}).find(x=>x.ask);if(sp)setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');askSpecial(sp,true)},300)}
+if(location.hash==='#final-game'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');openSecret();sTimers.forEach(clearTimeout);document.querySelectorAll('#sLines p').forEach(p=>p.classList.add('on'));$('sky').classList.add('line','meet');$('sGo').click()},300)}
+if(location.hash==='#real-secret'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');openReal()},300)}
 if(location.hash==='#secret'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');openSecret()},300)}
 if(location.hash==='#test-notify'){history.replaceState(null,'',location.pathname);notify('Тест сайта-подарка','Проверка связи: так придёт её ответ ❤').then(r=>{$('splash').classList.add('gone');modal(r==='ok'?'Отправлено ✓':'Не отправилось',r==='ok'?'Письмо с тестом ушло тебе на почту ❤':'Причина: '+r)})}
 function fireworksSmall(){for(let k=0;k<5;k++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.25+Math.random()*innerHeight*.3,90),k*350)}
@@ -656,12 +746,48 @@ const wins=()=>GAMES.filter(g=>store.get('win_'+g.id,0)).length;
 function drawHub(){const w=wins();$('hub').innerHTML=GAMES.map(g=>{const b=best(g.id);return `<button class="gcard" data-g="${g.id}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>${g.d}</p><span class="best">${b?'Рекорд: '+b+' '+g.unit:'Ещё не играла'}${store.get('win_'+g.id,0)?' · секрет открыт ✓':''}</span></button>`}).join('')+`<button class="gcard ${w<4?'lockd':''}" data-g="secret"><div class="pic" style="background:#3a0f2a">${w<4?'<svg viewBox="0 0 100 100"><rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd27a"/><path d="M34 44V32a16 16 0 0 1 32 0v12" stroke="#ffd27a" stroke-width="8" fill="none"/><circle cx="50" cy="64" r="6" fill="#3a0f2a"/></svg>':IC.heart}</div><h3>Секретная страница</h3><p>${w<4?'Выиграй все 4 игры, и она откроется':'Открыта! Нажми, чтобы посмотреть'}</p><span class="best">Пройдено игр: ${w} из 4</span></button>`}
 drawHub();
 let sTimers=[];
-function openSecret(){const box=$('secret'),sky=$('sky');sTimers.forEach(clearTimeout);sTimers=[];box.hidden=false;box.scrollTop=0;document.body.style.overflow='hidden';sky.classList.remove('line','meet');
+function openSecret(){const box=$('secret'),sky=$('sky');sTimers.forEach(clearTimeout);sTimers=[];box.hidden=false;box.scrollTop=0;document.body.style.overflow='hidden';sky.classList.remove('line','meet');$('sNext').hidden=true;$('sGame').hidden=true;
  $('sT').textContent=C.secretTitle;$('sLines').innerHTML=C.secretLines.map(l=>`<p>${esc(l)}</p>`).join('')+`<p class="sign">${esc(C.secretSign)}</p>`;
  if(!mOn)music(true);
  sTimers.push(setTimeout(()=>sky.classList.add('line'),600));
  const ps=[...$('sLines').children];const step=reduce?0:2600;
- ps.forEach((p,i)=>sTimers.push(setTimeout(()=>{p.classList.add('on');if(i===3)sky.classList.add('meet');if(i===ps.length-1){chime(1320);fireworksSmall()}},1400+i*step)));}
+ ps.forEach((p,i)=>sTimers.push(setTimeout(()=>{p.classList.add('on');if(i===3)sky.classList.add('meet');if(i===ps.length-1){chime(1320);fireworksSmall();sTimers.push(setTimeout(()=>{$('sNext').hidden=false},1500))}},1400+i*step)));}
+/* созвездие-сердце */
+const CP=[[150,95],[120,62],[82,55],[52,78],[45,118],[66,160],[105,200],[150,245],[195,200],[234,160],[255,118],[248,78],[218,55],[180,62]];
+let cNext=0;
+function drawCons(){cNext=0;const svg=$('cons');svg.classList.remove('done');$('cMsg').textContent='';
+ const bg=Array.from({length:40},()=>`<circle cx="${(Math.random()*300).toFixed(0)}" cy="${(Math.random()*300).toFixed(0)}" r="${(Math.random()*1.2+.3).toFixed(1)}" fill="#fff" opacity=".5"/>`).join('');
+ svg.innerHTML=bg+'<g id="cL"></g>'+CP.map(([x,y],i)=>`<g class="cs" data-i="${i}"><circle cx="${x}" cy="${y}" r="20" fill="transparent"/><circle class="c" cx="${x}" cy="${y}" r="8" fill="#fff"/><text x="${x}" y="${y+4}" text-anchor="middle">${i+1}</text></g>`).join('')}
+$('sGo').onclick=()=>{$('sNext').hidden=true;$('sGame').hidden=false;drawCons();setTimeout(()=>$('sGame').scrollIntoView({behavior:'smooth'}),50)};
+$('cons').addEventListener('click',e=>{const g=e.target.closest('.cs');if(!g)return;const i=+g.dataset.i;
+ if(i!==cNext){g.classList.remove('shake');void g.offsetWidth;g.classList.add('shake');$('cMsg').textContent='Не та звёздочка. Ищи номер '+(cNext+1);chime(200);return}
+ g.classList.add('on');chime(700+i*40);
+ if(i>0){const[a,b]=[CP[i-1],CP[i]];$('cL').insertAdjacentHTML('beforeend',`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`)}
+ cNext++;$('cMsg').textContent=cNext<CP.length?'Ещё '+(CP.length-cNext):'';
+ if(cNext===CP.length){const a=CP[CP.length-1],b=CP[0];$('cL').insertAdjacentHTML('beforeend',`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`);$('cons').classList.add('done');$('cMsg').textContent='Это сердце. Моё сердце, и оно твоё ❤';fireworksSmall();setTimeout(giveKey,2200)}});
+function giveKey(){store.set('key',1);const k=$('keyFly');k.style.transition='none';k.style.transform='';k.style.opacity=1;k.hidden=false;k.classList.remove('pop');void k.offsetWidth;k.classList.add('pop');chime(1500);
+ modal('Ты нашла ключик 🔑','Он открывает настоящий секрет. Где-то в самом начале сайта есть дверь, похожая на кусочек фона. Ключик сам покажет дорогу.',[{l:'Полетели!',f:flyKey}])}
+function flyKey(){$('secret').hidden=true;document.body.style.overflow='';sTimers.forEach(clearTimeout);window.scrollTo({top:0,behavior:'smooth'});
+ setTimeout(()=>{const k=$('keyFly'),d=$('door').getBoundingClientRect();const dx=d.left+d.width/2-innerWidth/2,dy=d.top+d.height/2-innerHeight/2;
+  k.classList.remove('pop');k.style.transition='';k.style.transform=`translate(${dx}px,${dy}px) scale(.35) rotate(360deg)`;
+  setTimeout(()=>{k.style.opacity=0;setTimeout(()=>{k.hidden=true},600);$('door').classList.add('ready');chime(1200);modal('Дверь найдена!','Видишь светящийся квадратик внизу слева? Нажми на него.')},1700)},900)}
+if(store.get('key',0))$('door').classList.add('ready');
+$('door').onclick=()=>{if(!$('door').classList.contains('ready')){$('door').classList.remove('shake');void $('door').offsetWidth;$('door').classList.add('shake');return}openReal()};
+/* настоящий секрет */
+let hugT=null,hugStart=0,hugDone=false;
+function openReal(){$('real').hidden=false;$('real').scrollTop=0;document.body.style.overflow='hidden';if(!mOn)music(true);
+ $('rT').textContent=C.realTitle;$('rTxt').textContent=C.realText;$('env').classList.remove('open');$('envHint').hidden=false;$('rLetter').classList.remove('on');$('rLetter').textContent='';$('rBig').classList.remove('on');$('rBig').textContent=C.realBig;$('rRest').classList.remove('on');document.body.classList.add('snowtop');$('ticket').innerHTML=`<b>${esc(C.ticket[0])}</b>`+C.ticket.slice(1).map(t=>`<div>${esc(t)}</div>`).join('');
+ hugDone=false;setHug(0);$('hugTxt').textContent=C.hugText;fireworksSmall()}
+function setHug(p){$('hs1').setAttribute('offset',p);$('hs2').setAttribute('offset',p)}
+function hugDown(e){e.preventDefault();if(hugDone)return;hugStart=performance.now();cancelAnimationFrame(hugT);
+ (function f(){const p=Math.min(1,(performance.now()-hugStart)/3000);setHug(p);if(p<1)hugT=requestAnimationFrame(f);else{hugDone=true;$('hugTxt').textContent=C.hugDone;chime(1320);fireworksSmall();try{navigator.vibrate?.([100,60,100])}catch(e){}}})()}
+function hugUp(){if(hugDone)return;cancelAnimationFrame(hugT);setHug(0)}
+$('hug').addEventListener('pointerdown',hugDown);['pointerup','pointerleave','pointercancel'].forEach(ev=>$('hug').addEventListener(ev,hugUp));
+$('rX').onclick=()=>{$('real').hidden=true;document.body.style.overflow='';document.body.classList.remove('snowtop')};
+$('env').onclick=()=>{if($('env').classList.contains('open'))return;$('env').classList.add('open');$('envHint').hidden=true;chime(990);
+ setTimeout(()=>{const L=$('rLetter');L.textContent=C.realLetter;L.classList.add('on');setTimeout(()=>L.scrollIntoView({behavior:'smooth',block:'start'}),300)},900);
+ setTimeout(()=>{$('rBig').classList.add('on');chime(1320);fireworksSmall()},reduce?1000:9000);
+ setTimeout(()=>$('rRest').classList.add('on'),reduce?1200:11000)};
 $('sX').onclick=()=>{sTimers.forEach(clearTimeout);$('secret').hidden=true;document.body.style.overflow=''};
 let curStop=null,curG=null;
 const area=$('gArea');
