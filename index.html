@@ -560,15 +560,17 @@ $('adv').addEventListener('click',e=>{const b=e.target.closest('.win');if(!b)ret
   const d=new Date(aStart);d.setDate(d.getDate()+i);const key=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');const sp=C.specials?.[key];
   if(!sp){modal('Окошко '+b.firstChild.textContent,C.advent[i]);return}
   if(!sp.ask){modal(sp.title,sp.text);return}
-  const ans=store.get('answer',null);
+  askSpecial(sp,false)});
+function askSpecial(sp,test){const ans=test?null:store.get('answer',null);
   if(ans){modal(sp.title,sp.text+'\n\n'+sp.question+'\nТвой ответ: '+(ans==='yes'?'Да ❤':'Нет'));return}
-  modal(sp.title,sp.text+'\n\n'+sp.question,[{l:'Да ❤',f:()=>answer('yes',sp)},{l:'Нет',g:1,f:()=>answer('no',sp)}])});
-function answer(a,sp){store.set('answer',a);const h=herNow();const t=String(h.getDate()).padStart(2,'0')+'.'+String(h.getMonth()+1).padStart(2,'0')+' '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
-  const msg=(a==='yes'?'Она ответила: ДА ❤':'Она ответила: нет')+' (вопрос «'+sp.question+'», '+t+' по её времени)';
+  modal(sp.title,sp.text+'\n\n'+sp.question,[{l:'Да ❤',f:()=>answer('yes',sp,test)},{l:'Нет',g:1,f:()=>answer('no',sp,test)}])}
+function answer(a,sp,test){if(!test)store.set('answer',a);const h=herNow();const t=String(h.getDate()).padStart(2,'0')+'.'+String(h.getMonth()+1).padStart(2,'0')+' '+String(h.getHours()).padStart(2,'0')+':'+String(h.getMinutes()).padStart(2,'0');
+  const msg=(test?'[ТЕСТ] ':'')+(a==='yes'?'Она ответила: ДА ❤':'Она ответила: нет')+' (вопрос «'+sp.question+'», '+t+' по её времени)';
   notify('Ответ на сайте-подарке',msg,a==='yes'?'heart':'broken_heart');
   if(a==='yes'){modal('❤',sp.yes);fireworksSmall()}else modal('Спасибо',sp.no)}
 function notify(title,msg,tag){if(!C.notifyTopic)return;const u='https://ntfy.sh/'+encodeURIComponent(C.notifyTopic)+'?title='+encodeURIComponent(title)+'&tags='+tag+'&priority=5';
   try{fetch(u,{method:'POST',body:msg,mode:'no-cors',keepalive:true}).catch(()=>{try{navigator.sendBeacon(u,msg)}catch(e){}})}catch(e){try{navigator.sendBeacon(u,msg)}catch(e2){}}}
+if(location.hash==='#preview-22'){history.replaceState(null,'',location.pathname);const sp=Object.values(C.specials||{}).find(x=>x.ask);if(sp)setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');askSpecial(sp,true)},300)}
 if(location.hash==='#test-notify'){notify('Тест сайта-подарка','Проверка связи: так придёт её ответ ❤','white_check_mark');history.replaceState(null,'',location.pathname)}
 function fireworksSmall(){for(let k=0;k<5;k++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.25+Math.random()*innerHeight*.3,90),k*350)}
 
