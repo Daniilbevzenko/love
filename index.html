@@ -205,7 +205,7 @@ nav a.cur{background:var(--rose)}
 #keyFly[hidden]{display:none}
 #keyFly.pop{animation:kp 1.2s ease-out}
 @keyframes kp{0%{transform:scale(0) rotate(-90deg)}60%{transform:scale(1.4) rotate(15deg)}100%{transform:scale(1)}}
-#door{position:absolute;left:18px;bottom:90px;width:56px;height:56px;border-radius:10px;background:#ffffff06;border:1px solid #ffffff0b;padding:0;min-height:0;z-index:3}
+#door{position:absolute;left:18px;bottom:90px;width:56px;height:56px;border-radius:10px;background:#ffffff03;border:0;padding:0;min-height:0;z-index:3}
 #door svg{width:60%;opacity:0;transition:opacity 1s}
 #door.ready{border-color:#ffd27a;background:#ffd27a22;animation:glow 1.2s infinite alternate}
 #door.ready svg{opacity:1}
@@ -603,7 +603,10 @@ const CONFIG = {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=CONFIG;
-const store={get(k,d){try{return JSON.parse(localStorage.getItem('gift_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('gift_'+k,JSON.stringify(v))}catch(e){}}};
+const PREVIEW=['#all-games','#secret','#final-game','#real-secret','#preview-22','#test-notify'].includes(location.hash);
+const mem={};
+const store={get(k,d){if(PREVIEW)return k in mem?mem[k]:d;try{return JSON.parse(localStorage.getItem('gift_'+k))??d}catch(e){return d}},set(k,v){if(PREVIEW){mem[k]=v;return}try{localStorage.setItem('gift_'+k,JSON.stringify(v))}catch(e){}}};
+if(location.hash==='#reset'){try{Object.keys(localStorage).filter(k=>k.startsWith('gift_')).forEach(k=>localStorage.removeItem(k))}catch(e){}history.replaceState(null,'',location.pathname)}
 const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -751,7 +754,7 @@ let allOpen=false;
 const openDay=i=>{const d=pd(C.gamesStart);d.setDate(d.getDate()+7*i);return d};
 const isOpen=i=>{if(allOpen)return true;const t=herNow();t.setHours(0,0,0,0);return openDay(i)<=t};
 const fmtD=d=>d.toLocaleDateString('ru',{day:'numeric',month:'long'});
-function drawHub(){const w=wins();$('hub').innerHTML=GAMES.map((g,gi)=>{const b=best(g.id);if(!isOpen(gi))return `<button class="gcard lockd" data-g="${g.id}" data-lock="${gi}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>Игра ${gi+1} из ${GAMES.length}. Откроется ${fmtD(openDay(gi))} 🔒</p><span class="best">Новая игра каждую неделю</span></button>`;return `<button class="gcard" data-g="${g.id}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>${g.d}</p><span class="best">${b?'Рекорд: '+b+' '+g.unit:'Ещё не играла'}${store.get('win_'+g.id,0)?' · секрет открыт ✓':''}</span></button>`}).join('')+`<button class="gcard ${w<GAMES.length?'lockd':''}" data-g="secret"><div class="pic" style="background:#3a0f2a">${w<GAMES.length?'<svg viewBox="0 0 100 100"><rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd27a"/><path d="M34 44V32a16 16 0 0 1 32 0v12" stroke="#ffd27a" stroke-width="8" fill="none"/><circle cx="50" cy="64" r="6" fill="#3a0f2a"/></svg>':IC.heart}</div><h3>Секретная страница</h3><p>${w<GAMES.length?'Выиграй все '+GAMES.length+' игр, и она откроется':'Открыта! Нажми, чтобы посмотреть'}</p><span class="best">Пройдено игр: ${w} из ${GAMES.length}</span></button>`}
+function drawHub(){const w=wins();$('hub').innerHTML=GAMES.map((g,gi)=>{const b=best(g.id);if(!isOpen(gi))return `<button class="gcard lockd" data-g="${g.id}" data-lock="${gi}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>Игра ${gi+1} из ${GAMES.length}. Откроется ${fmtD(openDay(gi))} 🔒</p><span class="best">Новая игра каждую неделю</span></button>`;return `<button class="gcard" data-g="${g.id}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>${g.d}</p><span class="best">${b?'Рекорд: '+b+' '+g.unit:'Ещё не играла'}${store.get('win_'+g.id,0)?' · секрет открыт ✓':''}</span></button>`}).join('')+(w<GAMES.length?'':`<button class="gcard" data-g="secret"><div class="pic" style="background:#3a0f2a">${w<GAMES.length?'<svg viewBox="0 0 100 100"><rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd27a"/><path d="M34 44V32a16 16 0 0 1 32 0v12" stroke="#ffd27a" stroke-width="8" fill="none"/><circle cx="50" cy="64" r="6" fill="#3a0f2a"/></svg>':IC.heart}</div><h3>Секретная страница</h3><p>${w<GAMES.length?'Выиграй все '+GAMES.length+' игр, и она откроется':'Открыта! Нажми, чтобы посмотреть'}</p><span class="best">Пройдено игр: ${w} из ${GAMES.length}</span></button>`)}
 drawHub();
 let sTimers=[];
 function openSecret(){const box=$('secret'),sky=$('sky');sTimers.forEach(clearTimeout);sTimers=[];box.hidden=false;box.scrollTop=0;document.body.style.overflow='hidden';sky.classList.remove('line','meet');$('sNext').hidden=true;$('sGame').hidden=true;
