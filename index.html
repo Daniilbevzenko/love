@@ -568,10 +568,10 @@ function answer(a,sp,test){if(!test)store.set('answer',a);const h=herNow();const
   const msg=(test?'[ТЕСТ] ':'')+(a==='yes'?'Она ответила: ДА ❤':'Она ответила: нет')+' (вопрос «'+sp.question+'», '+t+' по её времени)';
   notify('Ответ на сайте-подарке',msg,a==='yes'?'heart':'broken_heart');
   if(a==='yes'){modal('❤',sp.yes);fireworksSmall()}else modal('Спасибо',sp.no)}
-function notify(title,msg,tag){if(!C.notifyTopic)return;const u='https://ntfy.sh/'+encodeURIComponent(C.notifyTopic)+'?title='+encodeURIComponent(title)+'&tags='+tag+'&priority=5';
-  try{fetch(u,{method:'POST',body:msg,mode:'no-cors',keepalive:true}).catch(()=>{try{navigator.sendBeacon(u,msg)}catch(e){}})}catch(e){try{navigator.sendBeacon(u,msg)}catch(e2){}}}
+function notify(title,msg,tag){if(!C.notifyTopic)return Promise.resolve('нет темы');const u='https://ntfy.sh/'+encodeURIComponent(C.notifyTopic)+'?title='+encodeURIComponent(title)+'&tags='+tag+'&priority=5';
+  return fetch(u,{method:'POST',body:msg,keepalive:true}).then(r=>r.ok?'ok':'код '+r.status).catch(e=>{try{navigator.sendBeacon(u,msg)}catch(e2){}return 'ошибка: '+e.message})}
 if(location.hash==='#preview-22'){history.replaceState(null,'',location.pathname);const sp=Object.values(C.specials||{}).find(x=>x.ask);if(sp)setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');askSpecial(sp,true)},300)}
-if(location.hash==='#test-notify'){notify('Тест сайта-подарка','Проверка связи: так придёт её ответ ❤','white_check_mark');history.replaceState(null,'',location.pathname)}
+if(location.hash==='#test-notify'){history.replaceState(null,'',location.pathname);notify('Тест сайта-подарка','Проверка связи: так придёт её ответ ❤','white_check_mark').then(r=>{$('splash').classList.add('gone');modal(r==='ok'?'Отправлено ✓':'Не отправилось',r==='ok'?'Уведомление ушло. Если оно не всплыло, значит в браузере не разрешены уведомления для ntfy.sh':'Причина: '+r+'. Скорее всего, ссылка открылась во встроенном браузере Claude. Открой её в Chrome или Edge.')})}
 function fireworksSmall(){for(let k=0;k<5;k++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.25+Math.random()*innerHeight*.3,90),k*350)}
 
 /* tree */
