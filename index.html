@@ -340,7 +340,7 @@ footer .hand{font-size:34px;color:var(--rose)}
 <section id="games">
   <div class="wrap">
     <h2 class="rv">Игры для тебя</h2>
-    <p class="sub rv">Четыре новогодние игры. В каждой спрятан секрет: набери нужное число очков, и он откроется</p>
+    <p class="sub rv">Пять новогодних игр, каждую неделю открывается новая. В каждой спрятан секрет: набери нужное число очков, и он откроется</p>
     <div class="hub" id="hub"></div>
   </div>
 </section>
@@ -532,10 +532,12 @@ const CONFIG = {
   wishes: ['Много счастья','Крепкого здоровья','Исполнения мечты','Чаще видеться','Тёплых вечеров','Улыбок каждый день','Удачи во всём','Уюта и спокойствия','Меня рядом, а не в телефоне :)','Любви, ещё больше любви'],
 
   // Игры: сколько очков нужно и какой секрет откроется
+  gamesStart: '2026-12-01',     // первая игра открывается в этот день, дальше по одной каждые 7 дней (по её времени)
   games: {
     catch:  {goal: 40, secret: 'Секрет №1: ты самое дорогое, что у меня есть ❤'},
     memory: {goal: 1,  secret: 'Секрет №2: я помню каждую нашу встречу'},
     tower:  {goal: 15, secret: 'Секрет №3: вместе мы построим что угодно'},
+    maze:   {goal: 3,  secret: 'Секрет №5: сколько бы ни было поворотов, дорога всё равно ведёт к тебе'},
     snow:   {goal: 25, secret: 'Секрет №4: в новом году тебя ждёт ещё один подарок. Спроси меня о нём 😉'}
   },
 
@@ -560,7 +562,7 @@ const CONFIG = {
 С Новым годом!
 Люблю тебя ❤`,
 
-  // Секретная страница: открывается, когда она выиграет все 4 игры
+  // Секретная страница: открывается, когда она выиграет все 5 игр
   secretTitle: 'Ты нашла мой секрет',
   secretLines: [
     'Ты прошла все игры. Значит, ты заслужила самое главное.',
@@ -706,6 +708,7 @@ function notify(title,msg){if(!C.answerForm)return Promise.resolve('нет фо�
   const body=new URLSearchParams({[C.answerField]:title+': '+msg});
   return fetch(C.answerForm,{method:'POST',mode:'no-cors',body,keepalive:true}).then(()=>'ok').catch(e=>{try{navigator.sendBeacon(C.answerForm,body)}catch(e2){}return 'ошибка: '+e.message})}
 if(location.hash==='#preview-22'){history.replaceState(null,'',location.pathname);const sp=Object.values(C.specials||{}).find(x=>x.ask);if(sp)setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');askSpecial(sp,true)},300)}
+if(location.hash==='#all-games'){history.replaceState(null,'',location.pathname);setTimeout(()=>{allOpen=true;drawHub();$('splash').classList.add('gone');$('nav').classList.add('on');$('games').scrollIntoView()},300)}
 if(location.hash==='#final-game'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');openSecret();sTimers.forEach(clearTimeout);document.querySelectorAll('#sLines p').forEach(p=>p.classList.add('on'));$('sky').classList.add('line','meet');$('sGo').click()},300)}
 if(location.hash==='#real-secret'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');openReal()},300)}
 if(location.hash==='#secret'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');openSecret()},300)}
@@ -739,11 +742,16 @@ const GAMES=[
  {id:'catch',t:'Поймай любовь',d:'Лови сердечки и подарки санками, уворачивайся от угольков. Звезда даёт ×2',pic:IC.heart,bg:'#3b1240',unit:'очков'},
  {id:'memory',t:'Найди пару',d:'Открывай карточки и собирай пары новогодних игрушек',pic:IC.ball,bg:'#1f3b6b',unit:'ходов',low:1},
  {id:'tower',t:'Башня подарков',d:'Нажимай вовремя и строй самую высокую башню из подарков',pic:IC.gift,bg:'#1f6b52',unit:'этажей'},
+ {id:'maze',t:'Дорога к тебе',d:'Проведи сердечко через лабиринт ко мне. Три лабиринта, каждый сложнее',pic:'<svg viewBox="0 0 100 100"><path d="M10 10h80v80H10zM10 30h50M40 30v40M60 50h30M20 70h40" stroke="#ffd27a" stroke-width="6" fill="none"/><path d="M78 84c-6-4-10-8-10-11a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 3-4 7-10 11z" fill="#ff5c8a"/></svg>',bg:'#4a2a6b',unit:'лабиринта'},
  {id:'snow',t:'Снеговики',d:'Лови снеговиков, пока они не спрятались. Сосульки не трогай!',pic:IC.snowman,bg:'#2a4d7a',unit:'очков'}
 ];
 const best=id=>store.get('best_'+id,0);
 const wins=()=>GAMES.filter(g=>store.get('win_'+g.id,0)).length;
-function drawHub(){const w=wins();$('hub').innerHTML=GAMES.map(g=>{const b=best(g.id);return `<button class="gcard" data-g="${g.id}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>${g.d}</p><span class="best">${b?'Рекорд: '+b+' '+g.unit:'Ещё не играла'}${store.get('win_'+g.id,0)?' · секрет открыт ✓':''}</span></button>`}).join('')+`<button class="gcard ${w<4?'lockd':''}" data-g="secret"><div class="pic" style="background:#3a0f2a">${w<4?'<svg viewBox="0 0 100 100"><rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd27a"/><path d="M34 44V32a16 16 0 0 1 32 0v12" stroke="#ffd27a" stroke-width="8" fill="none"/><circle cx="50" cy="64" r="6" fill="#3a0f2a"/></svg>':IC.heart}</div><h3>Секретная страница</h3><p>${w<4?'Выиграй все 4 игры, и она откроется':'Открыта! Нажми, чтобы посмотреть'}</p><span class="best">Пройдено игр: ${w} из 4</span></button>`}
+let allOpen=false;
+const openDay=i=>{const d=pd(C.gamesStart);d.setDate(d.getDate()+7*i);return d};
+const isOpen=i=>{if(allOpen)return true;const t=herNow();t.setHours(0,0,0,0);return openDay(i)<=t};
+const fmtD=d=>d.toLocaleDateString('ru',{day:'numeric',month:'long'});
+function drawHub(){const w=wins();$('hub').innerHTML=GAMES.map((g,gi)=>{const b=best(g.id);if(!isOpen(gi))return `<button class="gcard lockd" data-g="${g.id}" data-lock="${gi}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>Игра ${gi+1} из ${GAMES.length}. Откроется ${fmtD(openDay(gi))} 🔒</p><span class="best">Новая игра каждую неделю</span></button>`;return `<button class="gcard" data-g="${g.id}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>${g.d}</p><span class="best">${b?'Рекорд: '+b+' '+g.unit:'Ещё не играла'}${store.get('win_'+g.id,0)?' · секрет открыт ✓':''}</span></button>`}).join('')+`<button class="gcard ${w<GAMES.length?'lockd':''}" data-g="secret"><div class="pic" style="background:#3a0f2a">${w<GAMES.length?'<svg viewBox="0 0 100 100"><rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd27a"/><path d="M34 44V32a16 16 0 0 1 32 0v12" stroke="#ffd27a" stroke-width="8" fill="none"/><circle cx="50" cy="64" r="6" fill="#3a0f2a"/></svg>':IC.heart}</div><h3>Секретная страница</h3><p>${w<GAMES.length?'Выиграй все '+GAMES.length+' игр, и она откроется':'Открыта! Нажми, чтобы посмотреть'}</p><span class="best">Пройдено игр: ${w} из ${GAMES.length}</span></button>`}
 drawHub();
 let sTimers=[];
 function openSecret(){const box=$('secret'),sky=$('sky');sTimers.forEach(clearTimeout);sTimers=[];box.hidden=false;box.scrollTop=0;document.body.style.overflow='hidden';sky.classList.remove('line','meet');$('sNext').hidden=true;$('sGame').hidden=true;
@@ -799,13 +807,13 @@ function openGame(id){const g=GAMES.find(x=>x.id===id);curG=g;$('glT').textConte
  overlay(`<div style="width:110px;margin:0 auto 10px">${g.pic}</div><h3>${g.t}</h3><p>${g.d}.<br>${id==='memory'?'Собери все пары, и откроется секрет':'Набери '+goal+' '+g.unit+', и откроется секрет'}</p>`,[{l:'Играть',f:()=>startGame(g)}])}
 function startGame(g){stopGame();area.innerHTML='';try{ac?.resume()}catch(e){};curStop=RUN[g.id]((score,info)=>finish(g,score,info))}
 function finish(g,score,info){stopGame();const cfg=C.games[g.id];const win=g.low?score>0:score>=cfg.goal;
- const was=wins();const b=best(g.id);if(score>0&&(!b||(g.low?score<b:score>b)))store.set('best_'+g.id,score);if(win)store.set('win_'+g.id,1);drawHub();const unlocked=win&&was<4&&wins()===4;
- overlay(`<h3>${win?'Ура!':'Почти!'}</h3><p>${info}</p>${win?`<div class="secret">${esc(cfg.secret)}</div>`:`<p>Нужно ${cfg.goal} ${g.unit}. Попробуй ещё!</p>`}${unlocked?'<p style="margin-top:14px;font-weight:800;color:var(--gold)">Ты прошла все 4 игры и открыла секретную страницу!</p>':''}`,unlocked?[{l:'Открыть секретную страницу ❤',f:()=>{closeGame();openSecret()}}]:[{l:'Ещё раз',f:()=>startGame(g)},{l:'К играм',g:1,f:closeGame}]);
+ const was=wins();const b=best(g.id);if(score>0&&(!b||(g.low?score<b:score>b)))store.set('best_'+g.id,score);if(win)store.set('win_'+g.id,1);drawHub();const unlocked=win&&was<GAMES.length&&wins()===GAMES.length;
+ overlay(`<h3>${win?'Ура!':'Почти!'}</h3><p>${info}</p>${win?`<div class="secret">${esc(cfg.secret)}</div>`:`<p>Нужно ${cfg.goal} ${g.unit}. Попробуй ещё!</p>`}${unlocked?'<p style="margin-top:14px;font-weight:800;color:var(--gold)">Ты прошла все игры и открыла секретную страницу!</p>':''}`,unlocked?[{l:'Открыть секретную страницу ❤',f:()=>{closeGame();openSecret()}}]:[{l:'Ещё раз',f:()=>startGame(g)},{l:'К играм',g:1,f:closeGame}]);
  if(win){burst(innerWidth/2,innerHeight/2,90);chime(1320)}}
 function closeGame(){stopGame();$('gl').hidden=true;document.body.style.overflow='';area.innerHTML=''}
 $('glX').onclick=closeGame;
-$('hub').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b)return;if(b.dataset.g!=='secret')return openGame(b.dataset.g);
-  const w=wins();if(w<4){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');modal('Пока закрыто 🔒','Выиграй все 4 игры, чтобы открыть секретную страницу. Пройдено: '+w+' из 4');return}openSecret()});
+$('hub').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b)return;if(b.dataset.lock){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');modal('Ещё закрыто 🔒','Эта игра откроется '+fmtD(openDay(+b.dataset.lock))+'. Каждую неделю новая!');return}if(b.dataset.g!=='secret')return openGame(b.dataset.g);
+  const w=wins();if(w<GAMES.length){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');modal('Пока закрыто 🔒','Выиграй все '+GAMES.length+' игр, чтобы открыть секретную страницу. Пройдено: '+w+' из '+GAMES.length);return}openSecret()});
 function mkCanvas(){const c=document.createElement('canvas');area.appendChild(c);const x=c.getContext('2d'),dpr=devicePixelRatio||1,W=area.clientWidth,H=area.clientHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);return{c,x,W,H}}
 function heartPath(x,cx,cy,s,col){x.fillStyle=col;x.beginPath();x.moveTo(cx,cy+s*.35);x.bezierCurveTo(cx,cy,cx-s*.6,cy,cx-s*.6,cy+s*.35);x.bezierCurveTo(cx-s*.6,cy+s*.7,cx,cy+s*.85,cx,cy+s);x.bezierCurveTo(cx,cy+s*.85,cx+s*.6,cy+s*.7,cx+s*.6,cy+s*.35);x.bezierCurveTo(cx+s*.6,cy,cx,cy,cx,cy+s*.35);x.fill()}
 function starPath(x,cx,cy,r,col){x.fillStyle=col;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.fill()}
@@ -884,6 +892,38 @@ tower(done){const{c,x,W,H}=mkCanvas();const st=bgStars(W,H*3);const bh=Math.max(
   raf=requestAnimationFrame(loop)}
  raf=requestAnimationFrame(loop);
  return()=>{alive=false;cancelAnimationFrame(raf);removeEventListener('keydown',key)}},
+
+/* 5. Дорога к тебе (лабиринт) */
+maze(done){const{c,x,W,H}=mkCanvas();let lvl=0,sec=0,alive=true,raf,M,cols,rows,cs,ox,oy,p,trail=[];
+ const hud=()=>ghud([['Лабиринт',(lvl+1)+' из 3'],['Время',sec+' с']]);hud();
+ const timer=setInterval(()=>{sec++;hud()},1000);
+ function gen(){cols=[6,8,10][lvl];rows=Math.round(cols*Math.min(1.6,Math.max(1,(H-90)/W)));cs=Math.floor(Math.min((W-20)/cols,(H-90)/rows));ox=(W-cs*cols)/2;oy=(H-80-cs*rows)/2;
+  M=Array.from({length:rows},()=>Array.from({length:cols},()=>({n:1,e:1,s:1,w:1,v:0})));
+  const st=[[0,0]];M[0][0].v=1;
+  while(st.length){const[r,q]=st[st.length-1];const nb=[[r-1,q,'n','s'],[r+1,q,'s','n'],[r,q+1,'e','w'],[r,q-1,'w','e']].filter(([a,b])=>a>=0&&b>=0&&a<rows&&b<cols&&!M[a][b].v);
+   if(!nb.length){st.pop();continue}const[a,b,d1,d2]=nb[Math.floor(Math.random()*nb.length)];M[r][q][d1]=0;M[a][b][d2]=0;M[a][b].v=1;st.push([a,b])}
+  p={r:0,c:0};trail=[[0,0]]}
+ gen();
+ function move(d){if(!alive)return;const cell=M[p.r][p.c];if(cell[d])return;p.r+=d==='s'?1:d==='n'?-1:0;p.c+=d==='e'?1:d==='w'?-1:0;trail.push([p.r,p.c]);chime(600);
+  if(p.r===rows-1&&p.c===cols-1){chime(1300);burst(innerWidth/2,innerHeight/2,60);lvl++;if(lvl>=3){alive=false;done(3,'Ты прошла все 3 лабиринта за '+sec+' секунд и дошла до меня ❤');return}hud();gen()}}
+ const key=e=>{const k={ArrowUp:'n',ArrowDown:'s',ArrowLeft:'w',ArrowRight:'e'}[e.key];if(k){e.preventDefault();move(k)}};addEventListener('keydown',key);
+ let sx=0,sy=0;c.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+ c.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<20){const r=c.getBoundingClientRect(),px=ox+p.c*cs+cs/2,py=oy+p.r*cs+cs/2,tx=e.clientX-r.left-px,ty=e.clientY-r.top-py;if(ty>oy+rows*cs+10-py)return;Math.abs(tx)>Math.abs(ty)?move(tx>0?'e':'w'):move(ty>0?'s':'n');return}Math.abs(dx)>Math.abs(dy)?move(dx>0?'e':'w'):move(dy>0?'s':'n')});
+ const pad=document.createElement('div');pad.style.cssText='position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center;gap:10px;z-index:2';
+ pad.innerHTML=[['w','←'],['n','↑'],['s','↓'],['e','→']].map(([d,l])=>`<button data-d="${d}" style="width:58px;height:58px;border-radius:16px;background:#ffffff22;font-size:24px;font-weight:800">${l}</button>`).join('');
+ pad.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b){e.preventDefault();move(b.dataset.d)}});area.appendChild(pad);
+ function loop(t){if(!alive)return;x.clearRect(0,0,W,H);
+  x.fillStyle='#ffffff10';x.fillRect(ox,oy,cs*cols,cs*rows);
+  x.fillStyle='#ff5c8a33';for(const[r,q]of trail)x.fillRect(ox+q*cs+cs*.3,oy+r*cs+cs*.3,cs*.4,cs*.4);
+  x.strokeStyle='#ffd27a';x.lineWidth=3;x.lineCap='round';x.beginPath();
+  for(let r=0;r<rows;r++)for(let q=0;q<cols;q++){const m=M[r][q],X=ox+q*cs,Y=oy+r*cs;if(m.n){x.moveTo(X,Y);x.lineTo(X+cs,Y)}if(m.w){x.moveTo(X,Y);x.lineTo(X,Y+cs)}if(r===rows-1&&m.s){x.moveTo(X,Y+cs);x.lineTo(X+cs,Y+cs)}if(q===cols-1&&m.e){x.moveTo(X+cs,Y);x.lineTo(X+cs,Y+cs)}}
+  x.stroke();
+  const gx2=ox+(cols-1)*cs+cs/2,gy2=oy+(rows-1)*cs+cs/2;x.globalAlpha=.6+Math.sin(t/300)*.4;starPath(x,gx2,gy2,cs*.35,'#ffe066');x.globalAlpha=1;
+  x.fillStyle='#fff';x.font='700 11px Nunito';x.textAlign='center';x.fillText('я тут',gx2,gy2+cs*.48);
+  heartPath(x,ox+p.c*cs+cs/2,oy+p.r*cs+cs*.18,cs*.62,'#ff5c8a');
+  raf=requestAnimationFrame(loop)}
+ raf=requestAnimationFrame(loop);
+ return()=>{alive=false;cancelAnimationFrame(raf);clearInterval(timer);removeEventListener('keydown',key)}},
 
 /* 4. Снеговики */
 snow(done){const box=document.createElement('div');box.className='holes';box.innerHTML=Array.from({length:9},(_,i)=>`<button class="hole" data-i="${i}" aria-label="Сугроб ${i+1}"><span class="who"></span></button>`).join('');area.appendChild(box);
