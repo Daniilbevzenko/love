@@ -172,6 +172,25 @@ nav a.cur{background:var(--rose)}
 #finalmsg h2{font-size:clamp(54px,14vw,110px);color:var(--ink);text-shadow:0 0 30px var(--rose)}
 #finalmsg p{font-size:20px;color:var(--gold);max-width:520px;margin:16px auto}
 
+/* secret page */
+#secret{position:fixed;inset:0;z-index:55;background:radial-gradient(ellipse at 50% 120%,#5a1a46,#0b0614 70%);overflow-y:auto;text-align:center;padding:60px 20px 40px}
+#secret[hidden]{display:none}
+#secret .x{position:fixed;top:12px;right:12px;width:48px;height:48px;border-radius:50%;background:#ffffff18;font-size:22px;z-index:2}
+#sky{width:min(100%,560px);margin:0 auto;display:block;overflow:visible}
+#sky .st{transition:transform 2.4s cubic-bezier(.5,0,.3,1)}
+#sky.meet .a{transform:translateX(110px)}#sky.meet .b{transform:translateX(-110px)}
+#sky .ln{stroke-dasharray:240;stroke-dashoffset:240;transition:stroke-dashoffset 2s,opacity 1s}
+#sky.line .ln{stroke-dashoffset:0}#sky.meet .ln{opacity:0}
+#sky .hrt{opacity:0;transform-origin:280px 110px;transform:scale(.2);transition:opacity 1s 2s,transform 1.2s 2s cubic-bezier(.3,1.6,.5,1)}
+#sky.meet .hrt{opacity:1;transform:none}
+#sky .lab{font:600 13px Nunito;fill:#d9b8c6;transition:opacity 1s}#sky.meet .lab{opacity:0}
+.tw{animation:twk 2s ease-in-out infinite alternate}@keyframes twk{to{opacity:.3}}
+#secret h2{margin:10px 0 18px}
+#sLines p{font-family:Caveat;font-size:clamp(26px,6.5vw,34px);line-height:1.2;max-width:560px;margin:0 auto 14px;opacity:0;transform:translateY(14px);transition:opacity 1.2s,transform 1.2s}
+#sLines p.on{opacity:1;transform:none}
+#sLines .sign{color:var(--rose);font-size:clamp(34px,9vw,48px)}
+.gcard.lockd{border:2px dashed #ffd27a66}
+.gcard.lockd .pic svg{filter:grayscale(1) brightness(.6)}
 /* modal */
 #modal{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:center;padding:20px}
 #modal[hidden]{display:none}
@@ -328,6 +347,19 @@ footer .hand{font-size:34px;color:var(--rose)}
   <div class="ghud" id="glHud"></div>
   <div id="gArea"></div>
 </div>
+<div id="secret" hidden>
+  <button class="x" id="sX" aria-label="Закрыть">✕</button>
+  <svg id="sky" viewBox="0 0 560 220" aria-hidden="true">
+    <g fill="#fff"><circle class="tw" cx="40" cy="30" r="1.5"/><circle class="tw" cx="120" cy="190" r="1.2" style="animation-delay:.6s"/><circle class="tw" cx="230" cy="20" r="1.8" style="animation-delay:1.2s"/><circle class="tw" cx="330" cy="200" r="1.3"/><circle class="tw" cx="420" cy="25" r="1.6" style="animation-delay:.9s"/><circle class="tw" cx="520" cy="170" r="1.4" style="animation-delay:.3s"/><circle class="tw" cx="480" cy="80" r="1" /><circle class="tw" cx="70" cy="120" r="1.1" style="animation-delay:1.5s"/></g>
+    <line class="ln" x1="170" y1="110" x2="390" y2="110" stroke="#ffd27a" stroke-width="2" stroke-dasharray="6 8"/>
+    <g class="st a"><circle cx="170" cy="110" r="22" fill="#ffd27a" opacity=".2"/><path d="M170 92l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#ffd27a"/></g>
+    <g class="st b"><circle cx="390" cy="110" r="22" fill="#ff5c8a" opacity=".2"/><path d="M390 92l5 12 13 1-10 8 3 13-11-7-11 7 3-13-10-8 13-1z" fill="#ff5c8a"/></g>
+    <text class="lab" x="170" y="155" text-anchor="middle">я</text><text class="lab" x="390" y="155" text-anchor="middle">ты</text>
+    <path class="hrt" d="M280 150c-34-22-52-40-52-60a26 26 0 0 1 52-8 26 26 0 0 1 52 8c0 20-18 38-52 60z" fill="#ff5c8a" style="filter:drop-shadow(0 0 20px #ff5c8a)"/>
+  </svg>
+  <h2 id="sT"></h2>
+  <div id="sLines"></div>
+</div>
 <div id="modal" hidden><div class="box"><h3 id="mT"></h3><p id="mP"></p><div class="row" id="mRow"></div></div></div>
 
 <script>
@@ -459,6 +491,19 @@ const CONFIG = {
 С Новым годом!
 Люблю тебя ❤`,
 
+  // Секретная страница: открывается, когда она выиграет все 4 игры
+  secretTitle: 'Ты нашла мой секрет',
+  secretLines: [
+    'Ты прошла все игры. Значит, ты заслужила самое главное.',
+    'Между нами сотни километров и два часовых пояса.',
+    'Но каждый вечер, когда ты смотришь на небо, я смотрю на то же самое небо.',
+    'Вот две звёздочки: одна моя, другая твоя. Пока далеко друг от друга.',
+    'Но я обещаю: однажды расстояние станет нулём.',
+    'И тогда я обниму тебя так крепко, что ты забудешь все километры.',
+    'Ты моя любимая. Сегодня, завтра и всегда.'
+  ],
+  secretSign: 'Твой навсегда ❤',
+
   finalText: 'Пусть 2027 год будет годом, в котором расстояние между нами станет нулём. Я люблю тебя!'
 };
 </script>
@@ -573,6 +618,7 @@ function notify(title,msg){if(!C.answerForm)return Promise.resolve('нет фо�
   const body=new URLSearchParams({[C.answerField]:title+': '+msg});
   return fetch(C.answerForm,{method:'POST',mode:'no-cors',body,keepalive:true}).then(()=>'ok').catch(e=>{try{navigator.sendBeacon(C.answerForm,body)}catch(e2){}return 'ошибка: '+e.message})}
 if(location.hash==='#preview-22'){history.replaceState(null,'',location.pathname);const sp=Object.values(C.specials||{}).find(x=>x.ask);if(sp)setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');askSpecial(sp,true)},300)}
+if(location.hash==='#secret'){history.replaceState(null,'',location.pathname);setTimeout(()=>{$('splash').classList.add('gone');$('nav').classList.add('on');openSecret()},300)}
 if(location.hash==='#test-notify'){history.replaceState(null,'',location.pathname);notify('Тест сайта-подарка','Проверка связи: так придёт её ответ ❤').then(r=>{$('splash').classList.add('gone');modal(r==='ok'?'Отправлено ✓':'Не отправилось',r==='ok'?'Письмо с тестом ушло тебе на почту ❤':'Причина: '+r)})}
 function fireworksSmall(){for(let k=0;k<5;k++)setTimeout(()=>burst(Math.random()*innerWidth,innerHeight*.25+Math.random()*innerHeight*.3,90),k*350)}
 
@@ -606,8 +652,17 @@ const GAMES=[
  {id:'snow',t:'Снеговики',d:'Лови снеговиков, пока они не спрятались. Сосульки не трогай!',pic:IC.snowman,bg:'#2a4d7a',unit:'очков'}
 ];
 const best=id=>store.get('best_'+id,0);
-function drawHub(){$('hub').innerHTML=GAMES.map(g=>{const b=best(g.id);return `<button class="gcard" data-g="${g.id}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>${g.d}</p><span class="best">${b?'Рекорд: '+b+' '+g.unit:'Ещё не играла'}${store.get('win_'+g.id,0)?' · секрет открыт ✓':''}</span></button>`}).join('')}
+const wins=()=>GAMES.filter(g=>store.get('win_'+g.id,0)).length;
+function drawHub(){const w=wins();$('hub').innerHTML=GAMES.map(g=>{const b=best(g.id);return `<button class="gcard" data-g="${g.id}"><div class="pic" style="background:${g.bg}">${g.pic}</div><h3>${g.t}</h3><p>${g.d}</p><span class="best">${b?'Рекорд: '+b+' '+g.unit:'Ещё не играла'}${store.get('win_'+g.id,0)?' · секрет открыт ✓':''}</span></button>`}).join('')+`<button class="gcard ${w<4?'lockd':''}" data-g="secret"><div class="pic" style="background:#3a0f2a">${w<4?'<svg viewBox="0 0 100 100"><rect x="22" y="44" width="56" height="44" rx="8" fill="#ffd27a"/><path d="M34 44V32a16 16 0 0 1 32 0v12" stroke="#ffd27a" stroke-width="8" fill="none"/><circle cx="50" cy="64" r="6" fill="#3a0f2a"/></svg>':IC.heart}</div><h3>Секретная страница</h3><p>${w<4?'Выиграй все 4 игры, и она откроется':'Открыта! Нажми, чтобы посмотреть'}</p><span class="best">Пройдено игр: ${w} из 4</span></button>`}
 drawHub();
+let sTimers=[];
+function openSecret(){const box=$('secret'),sky=$('sky');sTimers.forEach(clearTimeout);sTimers=[];box.hidden=false;box.scrollTop=0;document.body.style.overflow='hidden';sky.classList.remove('line','meet');
+ $('sT').textContent=C.secretTitle;$('sLines').innerHTML=C.secretLines.map(l=>`<p>${esc(l)}</p>`).join('')+`<p class="sign">${esc(C.secretSign)}</p>`;
+ if(!mOn)music(true);
+ sTimers.push(setTimeout(()=>sky.classList.add('line'),600));
+ const ps=[...$('sLines').children];const step=reduce?0:2600;
+ ps.forEach((p,i)=>sTimers.push(setTimeout(()=>{p.classList.add('on');if(i===3)sky.classList.add('meet');if(i===ps.length-1){chime(1320);fireworksSmall()}},1400+i*step)));}
+$('sX').onclick=()=>{sTimers.forEach(clearTimeout);$('secret').hidden=true;document.body.style.overflow=''};
 let curStop=null,curG=null;
 const area=$('gArea');
 function ghud(a){$('glHud').innerHTML=a.map(([l,v])=>`<span>${l}: <b>${v}</b></span>`).join('')}
@@ -618,12 +673,13 @@ function openGame(id){const g=GAMES.find(x=>x.id===id);curG=g;$('glT').textConte
  overlay(`<div style="width:110px;margin:0 auto 10px">${g.pic}</div><h3>${g.t}</h3><p>${g.d}.<br>${id==='memory'?'Собери все пары, и откроется секрет':'Набери '+goal+' '+g.unit+', и откроется секрет'}</p>`,[{l:'Играть',f:()=>startGame(g)}])}
 function startGame(g){stopGame();area.innerHTML='';try{ac?.resume()}catch(e){};curStop=RUN[g.id]((score,info)=>finish(g,score,info))}
 function finish(g,score,info){stopGame();const cfg=C.games[g.id];const win=g.low?score>0:score>=cfg.goal;
- const b=best(g.id);if(score>0&&(!b||(g.low?score<b:score>b)))store.set('best_'+g.id,score);if(win)store.set('win_'+g.id,1);drawHub();
- overlay(`<h3>${win?'Ура!':'Почти!'}</h3><p>${info}</p>${win?`<div class="secret">${esc(cfg.secret)}</div>`:`<p>Нужно ${cfg.goal} ${g.unit}. Попробуй ещё!</p>`}`,[{l:'Ещё раз',f:()=>startGame(g)},{l:'К играм',g:1,f:closeGame}]);
+ const was=wins();const b=best(g.id);if(score>0&&(!b||(g.low?score<b:score>b)))store.set('best_'+g.id,score);if(win)store.set('win_'+g.id,1);drawHub();const unlocked=win&&was<4&&wins()===4;
+ overlay(`<h3>${win?'Ура!':'Почти!'}</h3><p>${info}</p>${win?`<div class="secret">${esc(cfg.secret)}</div>`:`<p>Нужно ${cfg.goal} ${g.unit}. Попробуй ещё!</p>`}${unlocked?'<p style="margin-top:14px;font-weight:800;color:var(--gold)">Ты прошла все 4 игры и открыла секретную страницу!</p>':''}`,unlocked?[{l:'Открыть секретную страницу ❤',f:()=>{closeGame();openSecret()}}]:[{l:'Ещё раз',f:()=>startGame(g)},{l:'К играм',g:1,f:closeGame}]);
  if(win){burst(innerWidth/2,innerHeight/2,90);chime(1320)}}
 function closeGame(){stopGame();$('gl').hidden=true;document.body.style.overflow='';area.innerHTML=''}
 $('glX').onclick=closeGame;
-$('hub').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(b)openGame(b.dataset.g)});
+$('hub').addEventListener('click',e=>{const b=e.target.closest('.gcard');if(!b)return;if(b.dataset.g!=='secret')return openGame(b.dataset.g);
+  const w=wins();if(w<4){b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');modal('Пока закрыто 🔒','Выиграй все 4 игры, чтобы открыть секретную страницу. Пройдено: '+w+' из 4');return}openSecret()});
 function mkCanvas(){const c=document.createElement('canvas');area.appendChild(c);const x=c.getContext('2d'),dpr=devicePixelRatio||1,W=area.clientWidth,H=area.clientHeight;c.width=W*dpr;c.height=H*dpr;x.setTransform(dpr,0,0,dpr,0,0);return{c,x,W,H}}
 function heartPath(x,cx,cy,s,col){x.fillStyle=col;x.beginPath();x.moveTo(cx,cy+s*.35);x.bezierCurveTo(cx,cy,cx-s*.6,cy,cx-s*.6,cy+s*.35);x.bezierCurveTo(cx-s*.6,cy+s*.7,cx,cy+s*.85,cx,cy+s);x.bezierCurveTo(cx,cy+s*.85,cx+s*.6,cy+s*.7,cx+s*.6,cy+s*.35);x.bezierCurveTo(cx+s*.6,cy,cx,cy,cx,cy+s*.35);x.fill()}
 function starPath(x,cx,cy,r,col){x.fillStyle=col;x.beginPath();for(let i=0;i<10;i++){const a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;x.lineTo(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr)}x.fill()}
